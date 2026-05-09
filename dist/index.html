@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>CodePen - A Pen by 조인성</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meal Glass - Enter 검색 추가</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --apple-text: #1d1d1f;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro KR", sans-serif;
+            background: linear-gradient(135deg, #e2ebf0 0%, #cfd9df 100%);
+            height: 100vh; display: flex; justify-content: center; overflow: hidden;
+            color: var(--apple-text);
+        }
+
+        .bg-circle {
+            position: absolute; width: 300px; height: 300px;
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            border-radius: 50%; top: -50px; right: -50px;
+            filter: blur(60px); opacity: 0.6; z-index: 1;
+        }
+
+        .bg-circle2 {
+            position: absolute; width: 250px; height: 250px;
+            background: linear-gradient(120deg, #fbc2eb 0%, #a6c1ee 100%);
+            border-radius: 50%; bottom: 50px; left: -50px;
+            filter: blur(60px); opacity: 0.5; z-index: 1;
+        }
+
+        .mobile-container {
+            position: relative; z-index: 10;
+            width: 100%; max-width: 400px; height: 100vh;
+            display: flex; flex-direction: column; padding: 20px; box-sizing: border-box;
+        }
+
+        .search-bar {
+            display: flex; background: var(--glass-bg);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 15px; border: 1px solid var(--glass-border);
+            padding: 5px 10px; margin-bottom: 10px;
+        }
+
+        .search-bar input {
+            flex: 1; border: none; background: transparent;
+            padding: 10px; outline: none; font-size: 1rem; color: var(--apple-text);
+        }
+
+        .search-bar button { background: transparent; border: none; cursor: pointer; font-size: 1.2rem; }
+
+        .search-list {
+            position: absolute; width: calc(100% - 40px);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px); border-radius: 15px;
+            list-style: none; padding: 0; margin: 0;
+            max-height: 200px; overflow-y: auto; display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 100;
+        }
+
+        .search-list li { padding: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); cursor: pointer; }
+
+        header h1 { font-size: 1.6rem; margin: 20px 0 5px; letter-spacing: -1px; text-align: center; }
+        header p { font-size: 0.9rem; opacity: 0.6; text-align: center; margin-bottom: 20px; }
+
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px); border-radius: 30px;
+            border: 1px solid var(--glass-border); padding: 25px;
+            flex: 1; overflow-y: auto; margin-bottom: 20px;
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-header h2 { font-size: 1.1rem; margin: 0; }
+        .milk-info { font-size: 0.8rem; opacity: 0.6; }
+
+        .meal-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 1.1rem;
+        }
+
+        footer { display: flex; gap: 10px; margin-bottom: 10px; }
+        .glass-btn {
+            flex: 1; padding: 18px; border-radius: 18px; border: 1px solid var(--glass-border);
+            background: var(--glass-bg); font-weight: 600; cursor: pointer; transition: 0.2s;
+            color: var(--apple-text); outline: none;
+        }
+        .glass-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.4); }
+    </style>
+</head>
+<body>
+    <div class="bg-circle"></div>
+    <div class="bg-circle2"></div>
+
+    <div class="mobile-container">
+        <header>
+            <div class="search-bar">
+                <!-- onkeypress 이벤트를 HTML에 직접 넣을 수도 있습니다 -->
+                <input type="text" id="school-search" placeholder="학교 이름을 입력하세요" onkeypress="if(event.keyCode==13) searchSchool()">
+                <button onclick="searchSchool()">🔍</button>
+            </div>
+            <ul id="search-results" class="search-list"></ul>
+            <h1 id="display-school-name">학교를 선택하세요</h1>
+            <p id="current-date"></p>
+        </header>
+
+        <main class="glass-card">
+            <div class="card-header">
+                <h2>오늘의 메뉴</h2>
+                <span class="milk-info">🥛 우유 포함</span>
+            </div>
+            <div id="meal-list"><p style="text-align:center; opacity:0.5; margin-top:50px;">학교를 검색해 주세요.</p></div>
+        </main>
+
+        <footer>
+            <button class="glass-btn" onclick="changeDate(-1)">이전</button>
+            <button class="glass-btn" onclick="setToday()">오늘</button>
+            <button class="glass-btn" onclick="changeDate(1)">다음</button>
+        </footer>
+    </div>
+
+    <script>
+        const API_KEY = 'a5c1dc0f5628463da6833679634f254a'; // 여기에 키 입력
+
+        let selectedSchool = { atpt: '', code: '', name: '' };
+        let currentDate = new Date();
+
+        async function searchSchool() {
+            const keyword = document.getElementById('school-search').value;
+            if(!keyword) return;
+
+            const url = `https://open.neis.go.kr/hub/schoolInfo?KEY=${API_KEY}&Type=json&SCHUL_NM=${keyword}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                const list = document.getElementById('search-results');
+                list.innerHTML = "";
+
+                if(data.schoolInfo) {
+                    list.style.display = "block";
+                    data.schoolInfo[1].row.forEach(s => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<strong>${s.SCHUL_NM}</strong><br><small>${s.ORG_RDNMA}</small>`;
+                        li.onclick = () => {
+                            selectedSchool = { atpt: s.ATPT_OFCDC_SC_CODE, code: s.SD_SCHUL_CODE, name: s.SCHUL_NM };
+                            document.getElementById('display-school-name').innerText = s.SCHUL_NM;
+                            list.style.display = "none";
+                            document.getElementById('school-search').value = "";
+                            fetchMeal();
+                        };
+                        list.appendChild(li);
+                    });
+                } else {
+                    alert("학교를 찾을 수 없습니다.");
+                }
+            } catch (e) { alert("오류 발생!"); }
+        }
+
+        async function fetchMeal() {
+            if(!selectedSchool.code) return;
+            const ymd = formatDate(currentDate);
+            const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?KEY=${API_KEY}&Type=json&ATPT_OFCDC_SC_CODE=${selectedSchool.atpt}&SD_SCHUL_CODE=${selectedSchool.code}&MLSV_YMD=${ymd}`;
+            
+            const container = document.getElementById('meal-list');
+            container.innerHTML = "로딩 중...";
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if(data.mealServiceDietInfo) {
+                    const menuStr = data.mealServiceDietInfo[1].row[0].DDISH_NM;
+                    container.innerHTML = menuStr.split('<br/>').map(item => {
+                        const allergyMatch = item.match(/\(([^)]+)\)/);
+                        const hasMilk = allergyMatch && allergyMatch[1].split('.').includes('2');
+                        const cleanName = item.replace(/\([^)]*\)/g, '').trim();
+                        return `<div class="meal-item"><span>${cleanName}</span>${hasMilk ? '<span>🥛</span>' : ''}</div>`;
+                    }).join('');
+                } else {
+                    container.innerHTML = "<p style='text-align:center; opacity:0.5; margin-top:50px;'>급식 정보가 없습니다 🏖️</p>";
+                }
+            } catch(e) { container.innerHTML = "로드 실패!"; }
+        }
+
+        function formatDate(d) {
+            return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+        }
+
+        function updateDateLabel() {
+            const options = { month: 'long', day: 'numeric', weekday: 'short' };
+            document.getElementById('current-date').innerText = currentDate.toLocaleDateString('ko-KR', options);
+        }
+
+        function changeDate(n) {
+            currentDate.setDate(currentDate.getDate() + n);
+            updateDateLabel();
+            fetchMeal();
+        }
+
+        function setToday() {
+            currentDate = new Date();
+            updateDateLabel();
+            fetchMeal();
+        }
+
+        updateDateLabel();
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
